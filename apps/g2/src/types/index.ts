@@ -82,11 +82,13 @@ export interface WebSettings {
   showToolDetails: boolean;
   pollInterval: number;
   showHiddenFiles: boolean;
-  sttProvider: 'soniox' | 'whisper-api' | 'deepgram';
+  sttProvider: 'soniox' | 'whisper-api' | 'deepgram' | 'whisperx';
   sttApiKey: string;
   sttApiKeySoniox: string;
   sttApiKeyWhisper: string;
   sttApiKeyDeepgram: string;
+  sttApiKeyWhisperx: string;
+  whisperxEndpoint: string;
 }
 
 export interface WebBridgeConfig {

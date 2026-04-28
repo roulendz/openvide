@@ -3,13 +3,14 @@
  */
 
 import type { Store } from '../state/store';
+import { startWhisperXCapture, stopWhisperXCapture, isWhisperXActive } from './voice-whisperx';
 
 let engine: any = null;
 let activeStore: Store | null = null;
 let committedTranscript = '';
 let interimTranscript = '';
 
-const VALID_PROVIDERS = ['soniox', 'whisper-api', 'deepgram'] as const;
+const VALID_PROVIDERS = ['soniox', 'whisper-api', 'deepgram', 'whisperx'] as const;
 
 function normalizeProvider(provider?: string | null): string {
   if (provider && (VALID_PROVIDERS as readonly string[]).includes(provider)) return provider;
@@ -37,7 +38,7 @@ export function isVoiceAvailable(): boolean {
 }
 
 export async function startVoiceCapture(store: Store): Promise<void> {
-  if (engine) {
+  if (engine || isWhisperXActive()) {
     stopVoiceCapture();
   }
 
@@ -46,6 +47,18 @@ export async function startVoiceCapture(store: Store): Promise<void> {
   interimTranscript = '';
   const settings = store.getState().settings;
   const provider = normalizeProvider(settings.sttProvider);
+
+  if (provider === 'whisperx') {
+    const extra = settings as { whisperxEndpoint?: string; sttApiKeyWhisperx?: string };
+    await startWhisperXCapture(
+      store,
+      extra.whisperxEndpoint?.trim() ?? '',
+      extra.sttApiKeyWhisperx?.trim() ?? '',
+      settings.voiceLang ?? 'en-US',
+    );
+    return;
+  }
+
   const apiKey = settings.sttApiKey?.trim();
 
   store.dispatch({ type: 'VOICE_START' });
@@ -99,6 +112,9 @@ export function stopVoiceCapture(): void {
   if (engine) {
     try { engine.stop(); } catch { /* ignore */ }
     engine = null;
+  }
+  if (isWhisperXActive()) {
+    stopWhisperXCapture();
   }
   activeStore = null;
   committedTranscript = '';

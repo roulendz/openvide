@@ -83,7 +83,7 @@ export interface Settings {
   showToolDetails: boolean;  // default true
   pollInterval: number;      // ms, default 2500
   showHiddenFiles: boolean;  // default false
-  sttProvider: 'soniox';
+  sttProvider: 'soniox' | 'whisper-api' | 'deepgram' | 'whisperx';
   sttApiKey: string;
 }
 

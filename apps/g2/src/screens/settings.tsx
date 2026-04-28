@@ -184,6 +184,7 @@ export function SettingsRoute() {
                 { value: 'soniox', label: 'Soniox' },
                 { value: 'whisper-api', label: 'Whisper API' },
                 { value: 'deepgram', label: 'Deepgram' },
+                { value: 'whisperx', label: 'WhisperX (self-hosted)' },
               ]}
               onValueChange={(v) => {
                 updateSetting.mutate({ key: 'sttProvider', value: v });
@@ -191,31 +192,69 @@ export function SettingsRoute() {
                   soniox: settings?.sttApiKeySoniox ?? '',
                   'whisper-api': settings?.sttApiKeyWhisper ?? '',
                   deepgram: settings?.sttApiKeyDeepgram ?? '',
+                  whisperx: settings?.sttApiKeyWhisperx ?? '',
                 };
                 updateSetting.mutate({ key: 'sttApiKey', value: keyMap[v] ?? '' });
               }}
-              className="w-[130px]"
+              className="w-[200px]"
             />
           </SettingRow>
+          {settings?.sttProvider === 'whisperx' && (
+            <div className="py-3">
+              <span className="text-[11px] tracking-[-0.11px] text-text-dim font-normal">
+                WhisperX Endpoint
+              </span>
+              <Input
+                type="text"
+                value={settings?.whisperxEndpoint ?? ''}
+                onChange={(e) => updateSetting.mutate({ key: 'whisperxEndpoint', value: e.target.value.trim() })}
+                placeholder="https://your-whisperx-host"
+                className="mt-1"
+              />
+            </div>
+          )}
           <div className="py-3">
             <span className="text-[11px] tracking-[-0.11px] text-text-dim font-normal">
-              {settings?.sttProvider === 'whisper-api' ? 'OpenAI API Key' : settings?.sttProvider === 'deepgram' ? 'Deepgram API Key' : 'Soniox API Key'}
+              {settings?.sttProvider === 'whisper-api'
+                ? 'OpenAI API Key'
+                : settings?.sttProvider === 'deepgram'
+                  ? 'Deepgram API Key'
+                  : settings?.sttProvider === 'whisperx'
+                    ? 'WhisperX Bearer Token (optional)'
+                    : 'Soniox API Key'}
             </span>
             <Input
               type="password"
-              value={settings?.sttProvider === 'whisper-api' ? (settings?.sttApiKeyWhisper ?? '') : settings?.sttProvider === 'deepgram' ? (settings?.sttApiKeyDeepgram ?? '') : (settings?.sttApiKeySoniox ?? '')}
+              value={
+                settings?.sttProvider === 'whisper-api'
+                  ? (settings?.sttApiKeyWhisper ?? '')
+                  : settings?.sttProvider === 'deepgram'
+                    ? (settings?.sttApiKeyDeepgram ?? '')
+                    : settings?.sttProvider === 'whisperx'
+                      ? (settings?.sttApiKeyWhisperx ?? '')
+                      : (settings?.sttApiKeySoniox ?? '')
+              }
               onChange={(e) => {
                 const v = e.target.value;
                 const providerKeyMap: Record<string, keyof import('../types').WebSettings> = {
                   soniox: 'sttApiKeySoniox',
                   'whisper-api': 'sttApiKeyWhisper',
                   deepgram: 'sttApiKeyDeepgram',
+                  whisperx: 'sttApiKeyWhisperx',
                 };
                 const key = providerKeyMap[settings?.sttProvider ?? 'soniox'] ?? 'sttApiKeySoniox';
                 updateSetting.mutate({ key, value: v });
                 updateSetting.mutate({ key: 'sttApiKey', value: v });
               }}
-              placeholder={`Enter ${settings?.sttProvider === 'whisper-api' ? 'OpenAI' : settings?.sttProvider === 'deepgram' ? 'Deepgram' : 'Soniox'} API key`}
+              placeholder={
+                settings?.sttProvider === 'whisper-api'
+                  ? 'Enter OpenAI API key'
+                  : settings?.sttProvider === 'deepgram'
+                    ? 'Enter Deepgram API key'
+                    : settings?.sttProvider === 'whisperx'
+                      ? 'Bearer token if your endpoint requires auth'
+                      : 'Enter Soniox API key'
+              }
               className="mt-1"
             />
           </div>

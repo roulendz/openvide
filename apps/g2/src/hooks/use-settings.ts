@@ -26,9 +26,11 @@ export const defaultSettings: WebSettings = {
   sttApiKeySoniox: '',
   sttApiKeyWhisper: '',
   sttApiKeyDeepgram: '',
+  sttApiKeyWhisperx: '',
+  whisperxEndpoint: '',
 };
 
-const VALID_STT_PROVIDERS: WebSettings['sttProvider'][] = ['soniox', 'whisper-api', 'deepgram'];
+const VALID_STT_PROVIDERS: WebSettings['sttProvider'][] = ['soniox', 'whisper-api', 'deepgram', 'whisperx'];
 
 function normalizeSttProvider(provider?: string | null): WebSettings['sttProvider'] {
   if (provider && VALID_STT_PROVIDERS.includes(provider as WebSettings['sttProvider'])) {
